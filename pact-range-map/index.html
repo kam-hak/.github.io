@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Self-Binding Pact Range Map</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fb;
+      --surface-hover: #f0f3f8;
+      --border: #d9e0ea;
+      --border-strong: #b6c2d2;
+      --fg: #1a1a1a;
+      --muted: #525c6a;
+      --accent: #00006B;
+      --accent-soft: #eef0fa;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f141b;
+      --surface: #171e28;
+      --surface-hover: #1f2937;
+      --border: #2c3748;
+      --border-strong: #475569;
+      --fg: #eef2f7;
+      --muted: #9ca8ba;
+      --accent: #93c5fd;
+      --accent-soft: #1d2c42;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 2.75rem;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-text {
+      max-width: 68ch;
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      padding: 0.4rem 0.7rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--fg);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .theme-btn:focus-visible,
+    .preset-btn:focus-visible,
+    .unpin-btn:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Presets */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .presets-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+
+    .preset-btn {
+      padding: 0.35rem 0.7rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .slider-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      box-shadow: var(--shadow);
+      font-size: 0.8rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .slider-name {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Main two-column area */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.9rem 0.85rem 0.85rem;
+    }
+
+    #mapCanvas {
+      display: block;
+      width: 100%;
+      max-width: 506px;
+      aspect-ratio: 506 / 480;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      margin: 0.6rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      font-size: 0.81rem;
+    }
+
+    .card-title {
+      margin: 0 0 0.55rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      line-height: 1.42;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    html[data-theme="dark"] .swatch {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .legend-item strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .legend-item span.desc {
+      color: var(--muted);
+    }
+
+    .mono-block {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.77rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .mono-block div + div {
+      margin-top: 0.22rem;
+    }
+
+    .primitives-note {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin: -0.25rem 0 0.5rem;
+    }
+
+    .box-status {
+      margin-top: 0.45rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      color: var(--fg);
+    }
+
+    .box-status.empty {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .inspector-head-line {
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 0.4rem;
+      line-height: 1.38;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 0.25rem;
+    }
+
+    .status-badge.in {
+      background: rgba(21, 128, 61, 0.13);
+      color: var(--ok);
+    }
+
+    .status-badge.out {
+      background: rgba(185, 28, 28, 0.12);
+      color: var(--danger);
+    }
+
+    .unpin-btn {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0.12rem 0.45rem;
+      cursor: pointer;
+    }
+
+    .unpin-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .tag-ok { color: var(--ok); font-weight: 600; }
+    .tag-fail { color: var(--danger); font-weight: 600; }
+
+    /* Responsive breakpoints */
+    @media (max-width: 860px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        padding: 1.1rem 0.85rem 2rem;
+      }
+      .page-header {
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div class="header-text">
+        <h1>Self-Binding Pact Range Map</h1>
+        <p class="subtitle">
+          Acceptable self-binding treaties (<em>q</em><sub>A</sub>, <em>q</em><sub>B</sub>) &isin; [0, 1]<sup>2</sup> in the two-type hardcore self-binding model, where <em>q</em><sub><em>i</em></sub> is the probability that group <em>i</em>&rsquo;s citizens block an elite defection after a joint challenge. Green marks treaties where both cooperative elites bind, challenge, and play sincerely in equilibrium; red marks treaties that fail from domination risk, first-strike incentives, or effort cost.
+        </p>
+      </div>
+      <button id="themeToggle" type="button" class="theme-btn" aria-label="Toggle color theme">Dark mode</button>
+    </header>
+
+    <!-- Presets -->
+    <div class="presets-bar" role="group" aria-label="Parameter presets">
+      <span class="presets-label">Presets:</span>
+      <button type="button" data-preset="all" class="preset-btn active">All 5 Boxes Visible</button>
+      <button type="button" data-preset="layer5" class="preset-btn">Layer 5 Default</button>
+      <button type="button" data-preset="thin" class="preset-btn">Thin-Surplus Trap</button>
+      <button type="button" data-preset="hightrust" class="preset-btn">High Trust (0,0) Works</button>
+    </div>
+
+    <!-- Sliders -->
+    <div class="sliders-grid">
+      <label class="slider-card" for="sl-p">
+        <div class="slider-head">
+          <span class="slider-name">Starting trust (<em>p</em>)</span>
+          <span id="val-p" class="slider-val">0.60</span>
+        </div>
+        <input id="sl-p" type="range" min="0.15" max="0.95" step="0.05" value="0.60" />
+      </label>
+
+      <label class="slider-card" for="sl-k">
+        <div class="slider-head">
+          <span class="slider-name">Effort price (&kappa;)</span>
+          <span id="val-k" class="slider-val">1.80</span>
+        </div>
+        <input id="sl-k" type="range" min="0.20" max="3.00" step="0.10" value="1.80" />
+      </label>
+
+      <label class="slider-card" for="sl-oa">
+        <div class="slider-head">
+          <span class="slider-name">Group A outside (<em>O</em><sub>A</sub>)</span>
+          <span id="val-oa" class="slider-val">4.0</span>
+        </div>
+        <input id="sl-oa" type="range" min="1.0" max="5.9" step="0.1" value="4.0" />
+      </label>
+
+      <label class="slider-card" for="sl-ob">
+        <div class="slider-head">
+          <span class="slider-name">Group B outside (<em>O</em><sub>B</sub>)</span>
+          <span id="val-ob" class="slider-val">2.5</span>
+        </div>
+        <input id="sl-ob" type="range" min="1.0" max="5.9" step="0.1" value="2.5" />
+      </label>
+    </div>
+
+    <!-- Main workspace -->
+    <div class="workspace">
+      <div class="card canvas-card">
+        <canvas id="mapCanvas" width="506" height="480" aria-label="2D treaty pact range map over q_A and q_B"></canvas>
+        <p class="canvas-hint">
+          Hover to inspect any treaty (<em>q</em><sub>A</sub>, <em>q</em><sub>B</sub>); click or tap to pin while adjusting sliders.
+        </p>
+      </div>
+
+      <div class="sidebar">
+        <!-- Legend -->
+        <section class="card">
+          <h2 class="card-title">The Five Boxes (Green = Works, Red = Fails)</h2>
+          <div class="legend-list">
+            <div class="legend-item">
+              <span id="sw-green-dom" class="swatch"></span>
+              <div><strong>Dominant-Separating Box:</strong> <span class="desc">Unique eq. (&phi;=(0,0)), 0% aggressive entry, 0% slippage. Star (&starf;) marks the cheapest dominant-separation corner (<em>q</em><sub>A</sub><sup>o</sup>, <em>q</em><sub>B</sub><sup>o</sup>).</span></div>
+            </div>
+            <div class="legend-item">
+              <span id="sw-green-sep" class="swatch"></span>
+              <div><strong>Effort-Screening Strip:</strong> <span class="desc">Between <em>q</em><sup>sep</sup>(&kappa;) and <em>q</em><sup>o</sup>. Upfront effort supports a separating eq. (other equilibria may coexist).</span></div>
+            </div>
+            <div class="legend-item">
+              <span id="sw-green-weak" class="swatch"></span>
+              <div><strong>Weak Pacts in Range:</strong> <span class="desc">Aggressive elites slip in and defect, yet trust and citizen blocking keep the deal acceptable.</span></div>
+            </div>
+            <div class="legend-item">
+              <span id="sw-red-risk" class="swatch"></span>
+              <div><strong>Light Red &mdash; Too Risky:</strong> <span class="desc">Out of range because domination risk is too high (fails R1) or a cooperative elite panics and strikes first (fails R2).</span></div>
+            </div>
+            <div class="legend-item">
+              <span id="sw-red-cap" class="swatch"></span>
+              <div><strong>Dark Red &mdash; Past Separating Effort Cap:</strong> <span class="desc">Out of range with &kappa;<em>q</em><sub><em>i</em></sub> &gt; <em>p</em>(<em>M</em><sub>co</sub> &minus; <em>&Otilde;</em><sub><em>i</em></sub>) for at least one group (above separating cap <em>q&#x0304;</em><sub><em>i</em></sub><sup>cap</sup>).</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live thresholds -->
+        <section class="card">
+          <h2 class="card-title">Exact Box Walls</h2>
+          <div class="primitives-note">M<sub>co</sub>=7, M<sub>ag</sub>=2, T<sub>ag</sub>=8, T<sub>co</sub>=4.5, X=&minus;3, f=1, &Omega;=2; separating cap q&#x0304;<sub>i</sub><sup>cap</sup> = min(1, p(M<sub>co</sub>&minus;&Otilde;<sub>i</sub>)/&kappa;)</div>
+          <div id="walls" class="mono-block"></div>
+        </section>
+
+        <!-- Point Inspector -->
+        <section class="card">
+          <h2 class="card-title">
+            <span id="inspectorTitle">Treaty Inspector</span>
+            <button id="unpinBtn" type="button" class="unpin-btn" hidden>Unpin</button>
+          </h2>
+          <div id="inspector" class="mono-block">
+            Move cursor over or tap the map to test any treaty (q<sub>A</sub>, q<sub>B</sub>).
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const M_CO = 7, M_AG = 2, T_AG = 8, T_CO = 4.5, X = -3, F = 1, OMEGA = 2;
+    const DENOM = T_AG - M_AG + OMEGA;
+    const TOL = 1e-9;
+
+    const PRESETS = {
+      all:       { p: 0.60, k: 1.80, oa: 4.0, ob: 2.5 },
+      layer5:    { p: 0.60, k: 0.50, oa: 4.0, ob: 2.0 },
+      thin:      { p: 0.60, k: 0.50, oa: 5.9, ob: 3.0 },
+      hightrust: { p: 0.85, k: 0.50, oa: 4.0, ob: 2.0 },
+    };
+
+    function game2Value(q, tau, m, rho, alpha) {
+      const first = Math.max(m - rho * (m - X), (1 - q) * tau + q * (m - OMEGA - rho * (m - X)));
+      const second = Math.max(m, (1 - q) * tau + q * (m - OMEGA));
+      return 0.5 * first + 0.5 * (alpha * X + (1 - alpha) * second);
+    }
+
+    function evaluateProfile(qA, qB, phiA, phiB, par) {
+      const { p, kappa, otA, otB } = par;
+      const bA = p + (1 - p) * phiA;
+      const bB = p + (1 - p) * phiB;
+      const def2A = (1 - qA) * (T_AG - M_AG) > qA * OMEGA + TOL;
+      const def2B = (1 - qB) * (T_AG - M_AG) > qB * OMEGA + TOL;
+      const rhoA = def2A ? ((1 - qA) * (1 - p) * phiA) / bA : 0;
+      const rhoB = def2B ? ((1 - qB) * (1 - p) * phiB) / bB : 0;
+      const def1A = (1 - qA) * (T_AG - M_AG + rhoB * (M_AG - X)) > qA * OMEGA + TOL;
+      const def1B = (1 - qB) * (T_AG - M_AG + rhoA * (M_AG - X)) > qB * OMEGA + TOL;
+      const alphaA = def1A ? ((1 - qA) * (1 - p) * phiA) / bA : 0;
+      const alphaB = def1B ? ((1 - qB) * (1 - p) * phiB) / bB : 0;
+      const DA = 0.5 * (rhoA + alphaA);
+      const DB = 0.5 * (rhoB + alphaB);
+
+      const gCoA = game2Value(qA, T_CO, M_CO, rhoB, alphaB);
+      const gCoB = game2Value(qB, T_CO, M_CO, rhoA, alphaA);
+      const gAgA = game2Value(qA, T_AG, M_AG, rhoB, alphaB);
+      const gAgB = game2Value(qB, T_AG, M_AG, rhoA, alphaA);
+
+      const cgA = bB * (gCoA - otA) - kappa * qA;
+      const cgB = bA * (gCoB - otB) - kappa * qB;
+      const agA = bB * (gAgA - otA) - kappa * qA;
+      const agB = bA * (gAgB - otB) - kappa * qB;
+
+      // Sincere-play cooperative net gain (coincides with cgA, cgB whenever R2 holds)
+      const gA = bB * (M_CO - otA) - bB * DB * (M_CO - X) - kappa * qA;
+      const gB = bA * (M_CO - otB) - bA * DA * (M_CO - X) - kappa * qB;
+
+      const r1A = cgA >= -TOL;
+      const r1B = cgB >= -TOL;
+      const r2A = !((1 - qA) * (T_CO - M_CO + rhoB * (M_CO - X)) > qA * OMEGA + TOL);
+      const r2B = !((1 - qB) * (T_CO - M_CO + rhoA * (M_CO - X)) > qB * OMEGA + TOL);
+
+      return { phiA, phiB, bA, bB, DA, DB, gA, gB, cgA, cgB, agA, agB, r1A, r1B, r2A, r2B };
+    }
+
+    function aggOptimal(phiA, phiB, agA, agB) {
+      const check = (phi, ag) => {
+        if (phi <= TOL) return ag <= TOL;
+        if (phi >= 1 - TOL) return ag >= -TOL;
+        return Math.abs(ag) <= 1e-7;
+      };
+      return check(phiA, agA) && check(phiB, agB);
+    }
+
+    function evalPact(qA, qB, par) {
+      const { p, kappa, otA, otB } = par;
+      const qAo = (T_AG - otA) / DENOM;
+      const qBo = (T_AG - otB) / DENOM;
+      const qAsep = (p * (T_AG - otA)) / (p * DENOM + kappa);
+      const qBsep = (p * (T_AG - otB)) / (p * DENOM + kappa);
+      const capA = kappa > 0 ? Math.min(1, (p * (M_CO - otA)) / kappa) : 1;
+      const capB = kappa > 0 ? Math.min(1, (p * (M_CO - otB)) / kappa) : 1;
+
+      const allInfos = [];
+      const pureCandidates = [
+        [0, 0, 'separating'],
+        [1, 1, 'pooling'],
+        [1, 0, 'A pools, B separates'],
+        [0, 1, 'A separates, B pools'],
+      ];
+
+      for (const [phiA, phiB, label] of pureCandidates) {
+        const ev = evaluateProfile(qA, qB, phiA, phiB, par);
+        if (aggOptimal(phiA, phiB, ev.agA, ev.agB)) {
+          allInfos.push({ ...ev, label, kind: 'pure' });
+        }
+      }
+
+      if (qA < qAo - TOL && qB < qBo - TOL) {
+        const WA = T_AG - qA * DENOM;
+        const WB = T_AG - qB * DENOM;
+        const AA = p * (WA - otA) - kappa * qA;
+        const AB = p * (WB - otB) - kappa * qB;
+        const SA = (WA - otA) - 0.5 * (1 - qB) * ((WA - X) + qA * (M_AG - X));
+        const SB = (WB - otB) - 0.5 * (1 - qA) * ((WB - X) + qB * (M_AG - X));
+        const BA = AA + (1 - p) * SA;
+        const BB = AB + (1 - p) * SB;
+        if (Math.abs(SA) > TOL && Math.abs(SB) > TOL && AA * BA < -TOL && AB * BB < -TOL) {
+          const phiB = -AA / ((1 - p) * SA);
+          const phiA = -AB / ((1 - p) * SB);
+          if (1e-9 < phiA && phiA < 1 - 1e-9 && 1e-9 < phiB && phiB < 1 - 1e-9) {
+            const ev = evaluateProfile(qA, qB, phiA, phiB, par);
+            if (aggOptimal(phiA, phiB, ev.agA, ev.agB)) {
+              allInfos.push({ ...ev, label: 'mixed', kind: 'mixed' });
+            }
+          }
+        }
+      }
+
+      let bestIn = null;
+      const firstEq = allInfos.length > 0 ? allInfos[0] : null;
+      for (const info of allInfos) {
+        if (info.r1A && info.r1B && info.r2A && info.r2B) {
+          if (!bestIn || info.label === 'separating') bestIn = info;
+        }
+      }
+
+      let box = 'red-risk';
+      if (bestIn) {
+        if (bestIn.label === 'separating' && qA >= qAo - TOL && qB >= qBo - TOL) box = 'green-dom';
+        else if (bestIn.label === 'separating') box = 'green-sep';
+        else box = 'green-weak';
+      } else {
+        if (qA > capA + TOL || qB > capB + TOL) box = 'red-cap';
+        else box = 'red-risk';
+      }
+
+      return { box, info: bestIn || firstEq, eqs: allInfos, eqCount: allInfos.length, qAo, qBo, qAsep, qBsep, capA, capB };
+    }
+
+    // --- UI & Canvas Rendering ---
+    const slP = document.getElementById('sl-p');
+    const slK = document.getElementById('sl-k');
+    const slOA = document.getElementById('sl-oa');
+    const slOB = document.getElementById('sl-ob');
+    const valP = document.getElementById('val-p');
+    const valK = document.getElementById('val-k');
+    const valOA = document.getElementById('val-oa');
+    const valOB = document.getElementById('val-ob');
+    const wallsEl = document.getElementById('walls');
+    const inspectorEl = document.getElementById('inspector');
+    const inspectorTitle = document.getElementById('inspectorTitle');
+    const unpinBtn = document.getElementById('unpinBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const LOGICAL_W = 506;
+    const LOGICAL_H = 480;
+    const PAD_L = 50, PAD_R = 56, PAD_T = 34, PAD_B = 46;
+    const PLOT_W = LOGICAL_W - PAD_L - PAD_R; // 400
+    const PLOT_H = LOGICAL_H - PAD_T - PAD_B; // 400
+
+    let hoverPt = null;
+    let pinnedPt = null;
+
+    function getParams() {
+      const p = parseFloat(slP.value);
+      const kappa = parseFloat(slK.value);
+      const oA = parseFloat(slOA.value);
+      const oB = parseFloat(slOB.value);
+      return { p, kappa, oA, oB, otA: oA + F, otB: oB + F };
+    }
+
+    function toX(qA) { return PAD_L + qA * PLOT_W; }
+    function toY(qB) { return PAD_T + (1 - qB) * PLOT_H; }
+
+    function syncCanvasDpr() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const targetW = Math.round(LOGICAL_W * dpr);
+      const targetH = Math.round(LOGICAL_H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawStar(cx, cy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.4;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function placeNonOverlapping(items, minGap, lo, hi) {
+      const sorted = items.map(it => ({ ...it })).sort((a, b) => a.pos - b.pos);
+      for (let iter = 0; iter < 6; iter++) {
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i].pos - sorted[i - 1].pos < minGap) {
+            const mid = (sorted[i].pos + sorted[i - 1].pos) / 2;
+            sorted[i - 1].pos = mid - minGap / 2;
+            sorted[i].pos = mid + minGap / 2;
+          }
+        }
+        for (const it of sorted) {
+          it.pos = Math.max(lo, Math.min(hi, it.pos));
+        }
+      }
+      return sorted;
+    }
+
+    function syncPresetHighlight(par) {
+      for (const btn of presetButtons) {
+        const pr = PRESETS[btn.dataset.preset];
+        const match = pr &&
+          Math.abs(par.p - pr.p) < 1e-6 &&
+          Math.abs(par.kappa - pr.k) < 1e-6 &&
+          Math.abs(par.oA - pr.oa) < 1e-6 &&
+          Math.abs(par.oB - pr.ob) < 1e-6;
+        btn.classList.toggle('active', Boolean(match));
+      }
+    }
+
+    function draw() {
+      syncCanvasDpr();
+      const par = getParams();
+      valP.textContent = par.p.toFixed(2);
+      valK.textContent = par.kappa.toFixed(2);
+      valOA.textContent = par.oA.toFixed(1);
+      valOB.textContent = par.oB.toFixed(1);
+      syncPresetHighlight(par);
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const fg = isDark ? '#eef2f7' : '#1a1a1a';
+
+      const colors = {
+        'green-dom': '#15803d',
+        'green-sep': '#22c55e',
+        'green-weak': '#86efac',
+        'red-risk': isDark ? '#991b1b' : '#fca5a5',
+        'red-cap': isDark ? '#450a0a' : '#b91c1c',
+      };
+
+      for (const key of Object.keys(colors)) {
+        const sw = document.getElementById('sw-' + key);
+        if (sw) sw.style.background = colors[key];
+      }
+
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Heatmap clipped strictly to the plot square
+      const N = 120;
+      const cellW = PLOT_W / N;
+      const cellH = PLOT_H / N;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD_L, PAD_T, PLOT_W, PLOT_H);
+      ctx.clip();
+      for (let ix = 0; ix < N; ix++) {
+        const qA = (ix + 0.5) / N;
+        const x0 = PAD_L + ix * cellW;
+        for (let iy = 0; iy < N; iy++) {
+          const qB = (iy + 0.5) / N;
+          const y0 = PAD_T + (N - 1 - iy) * cellH;
+          const res = evalPact(qA, qB, par);
+          ctx.fillStyle = colors[res.box];
+          ctx.fillRect(x0, y0, cellW + 0.6, cellH + 0.6);
+        }
+      }
+      ctx.restore();
+
+      const qAo = (T_AG - par.otA) / DENOM;
+      const qBo = (T_AG - par.otB) / DENOM;
+      const qAsep = (par.p * (T_AG - par.otA)) / (par.p * DENOM + par.kappa);
+      const qBsep = (par.p * (T_AG - par.otB)) / (par.p * DENOM + par.kappa);
+      const capA = par.kappa > 0 ? Math.min(1, (par.p * (M_CO - par.otA)) / par.kappa) : 1;
+      const capB = par.kappa > 0 ? Math.min(1, (par.p * (M_CO - par.otB)) / par.kappa) : 1;
+
+      function vLine(q, dash, color) {
+        if (q <= 0 || q >= 1) return;
+        const x = toX(q);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(x, PAD_T);
+        ctx.lineTo(x, PAD_T + PLOT_H);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function hLine(q, dash, color) {
+        if (q <= 0 || q >= 1) return;
+        const y = toY(q);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(PAD_L, y);
+        ctx.lineTo(PAD_L + PLOT_W, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const sepColor = isDark ? '#a7f3d0' : '#065f46';
+      const domColor = isDark ? '#f8fafc' : '#111827';
+      const capColor = isDark ? '#fca5a5' : '#7f1d1d';
+
+      vLine(qAsep, [2, 4], sepColor);
+      hLine(qBsep, [2, 4], sepColor);
+      vLine(qAo, [6, 4], domColor);
+      hLine(qBo, [6, 4], domColor);
+      vLine(capA, [3, 3], capColor);
+      hLine(capB, [3, 3], capColor);
+
+      // Non-overlapping top labels (Group A walls)
+      const topLabels = [];
+      if (qAsep > 0.02 && qAsep < 0.98 && Math.abs(qAo - qAsep) > 0.04) topLabels.push({ pos: toX(qAsep), text: 'qAˢ' });
+      if (qAo > 0.02 && qAo < 0.98) topLabels.push({ pos: toX(qAo), text: 'qA°' });
+      if (capA > 0.02 && capA < 0.98) topLabels.push({ pos: toX(capA), text: 'capA' });
+      ctx.fillStyle = fg;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      ctx.textAlign = 'center';
+      for (const lbl of placeNonOverlapping(topLabels, 38, PAD_L + 14, PAD_L + PLOT_W - 14)) {
+        ctx.fillText(lbl.text, lbl.pos, PAD_T - 9);
+      }
+
+      // Non-overlapping right labels (Group B walls)
+      const rightLabels = [];
+      if (qBsep > 0.02 && qBsep < 0.98 && Math.abs(qBo - qBsep) > 0.04) rightLabels.push({ pos: toY(qBsep), text: 'qBˢ' });
+      if (qBo > 0.02 && qBo < 0.98) rightLabels.push({ pos: toY(qBo), text: 'qB°' });
+      if (capB > 0.02 && capB < 0.98) rightLabels.push({ pos: toY(capB), text: 'capB' });
+      ctx.textAlign = 'left';
+      for (const lbl of placeNonOverlapping(rightLabels, 16, PAD_T + 8, PAD_T + PLOT_H - 8)) {
+        ctx.fillText(lbl.text, PAD_L + PLOT_W + 7, lbl.pos + 4);
+      }
+
+      // Dominant-separating rectangle border + star at (qAo, qBo)
+      const domOpen = qAo <= capA + TOL && qBo <= capB + TOL;
+      if (domOpen) {
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(toX(qAo), toY(capB), toX(capA) - toX(qAo), toY(qBo) - toY(capB));
+        ctx.restore();
+        drawStar(toX(qAo), toY(qBo), 5, 8.5, 4);
+      }
+
+      // Frame & Ticks
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(PAD_L, PAD_T, PLOT_W, PLOT_H);
+
+      ctx.fillStyle = fg;
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
+        const tx = toX(tick);
+        const ty = toY(tick);
+        const label = tick.toFixed(2).replace(/\.00$/, '');
+        ctx.textAlign = 'center';
+        ctx.fillText(label, tx, PAD_T + PLOT_H + 17);
+        ctx.textAlign = 'right';
+        ctx.fillText(label, PAD_L - 8, ty + 4);
+      }
+
+      ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('qA (Group A blocking probability)', PAD_L + PLOT_W / 2, LOGICAL_H - 8);
+
+      ctx.save();
+      ctx.translate(15, PAD_T + PLOT_H / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('qB (Group B blocking probability)', 0, 0);
+      ctx.restore();
+
+      // Pinned and/or hovered treaty markers
+      if (pinnedPt) {
+        const px = toX(pinnedPt.qA);
+        const py = toY(pinnedPt.qB);
+        ctx.save();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (hoverPt) {
+        const hx = toX(hoverPt.qA);
+        const hy = toY(hoverPt.qB);
+        ctx.save();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const sepOpen = qAsep <= capA + TOL && qBsep <= capB + TOL;
+      let statusHtml;
+      if (domOpen) {
+        statusHtml = `<div class="box-status">Dominant-separating box: [${qAo.toFixed(2)}, ${capA.toFixed(2)}] &times; [${qBo.toFixed(2)}, ${capB.toFixed(2)}]</div>`;
+      } else if (sepOpen) {
+        statusHtml = `<div class="box-status empty">Dominant-separating box is EMPTY (separating cap sits below q<sup>o</sup>; effort-screening strip [${qAsep.toFixed(2)}, ${capA.toFixed(2)}] &times; [${qBsep.toFixed(2)}, ${capB.toFixed(2)}] remains open).</div>`;
+      } else {
+        statusHtml = `<div class="box-status empty">Separating box is EMPTY (separating effort cap sits left/below separation threshold).</div>`;
+      }
+
+      wallsEl.innerHTML = `
+        <div>Group A (&Otilde;<sub>A</sub>=${par.otA.toFixed(1)}): q<sub>A</sub><sup>sep</sup>=${qAsep.toFixed(3)}, q<sub>A</sub><sup>o</sup>=${qAo.toFixed(3)}, q&#x0304;<sub>A</sub><sup>cap</sup>=${capA.toFixed(3)}</div>
+        <div>Group B (&Otilde;<sub>B</sub>=${par.otB.toFixed(1)}): q<sub>B</sub><sup>sep</sup>=${qBsep.toFixed(3)}, q<sub>B</sub><sup>o</sup>=${qBo.toFixed(3)}, q&#x0304;<sub>B</sub><sup>cap</sup>=${capB.toFixed(3)}</div>
+        ${statusHtml}
+      `;
+
+      const activePt = hoverPt || pinnedPt;
+      if (activePt) {
+        updateInspector(activePt.qA, activePt.qB, par, !hoverPt && Boolean(pinnedPt));
+      } else {
+        inspectorTitle.textContent = 'Treaty Inspector';
+        unpinBtn.hidden = true;
+        inspectorEl.innerHTML = 'Move cursor over or tap the map to test any treaty (q<sub>A</sub>, q<sub>B</sub>).';
+      }
+    }
+
+    function updateInspector(qA, qB, par, isShowingPin) {
+      const res = evalPact(qA, qB, par);
+      const isIn = res.box.startsWith('green');
+      const boxNames = {
+        'green-dom': 'Dominant-Separating Box',
+        'green-sep': 'Effort-Screening Strip',
+        'green-weak': 'Weak Pact (with slippage)',
+        'red-risk': 'Too Risky / Fails R1 or R2',
+        'red-cap': 'Past Separating Effort Cap',
+      };
+      const eq = res.info;
+      const multiNote = res.eqCount > 1 ? ` (${res.eqCount} binding eqs)` : '';
+      const r2Note = eq && (!eq.r2A || !eq.r2B) ? ' [sincere-play value; R2 fails]' : '';
+
+      inspectorTitle.textContent = isShowingPin ? 'Pinned Treaty Inspector' : 'Hovered Treaty Inspector';
+      unpinBtn.hidden = !pinnedPt;
+
+      const r1ADisp = eq && (eq.r2A ? eq.r1A : eq.gA >= -TOL);
+      const r1BDisp = eq && (eq.r2B ? eq.r1B : eq.gB >= -TOL);
+
+      inspectorEl.innerHTML = `
+        <div class="inspector-head-line">
+          (q<sub>A</sub>=${qA.toFixed(2)}, q<sub>B</sub>=${qB.toFixed(2)}) &rarr; ${boxNames[res.box]}
+          <span class="status-badge ${isIn ? 'in' : 'out'}">${isIn ? 'IN RANGE' : 'OUT OF RANGE'}</span>
+        </div>
+        ${eq ? `
+          <div>Eq: ${eq.label}${multiNote} (&phi;<sub>A</sub>=${eq.phiA.toFixed(2)}, &phi;<sub>B</sub>=${eq.phiB.toFixed(2)})</div>
+          <div>P(A takes over) = D<sub>A</sub> = ${(eq.DA * 100).toFixed(1)}% (risk to B)</div>
+          <div>P(B takes over) = D<sub>B</sub> = ${(eq.DB * 100).toFixed(1)}% (risk to A)</div>
+          <div>Coop net gains: &Gamma;<sub>A</sub>=${eq.gA.toFixed(2)} (<span class="${r1ADisp ? 'tag-ok' : 'tag-fail'}">${r1ADisp ? 'ok' : 'FAIL'}</span>), &Gamma;<sub>B</sub>=${eq.gB.toFixed(2)} (<span class="${r1BDisp ? 'tag-ok' : 'tag-fail'}">${r1BDisp ? 'ok' : 'FAIL'}</span>)${r2Note}</div>
+          <div>No-first-strike (R2): A <span class="${eq.r2A ? 'tag-ok' : 'tag-fail'}">${eq.r2A ? 'ok' : 'STRIKES'}</span>, B <span class="${eq.r2B ? 'tag-ok' : 'tag-fail'}">${eq.r2B ? 'ok' : 'STRIKES'}</span></div>
+        ` : '<div>No equilibrium found in sincere-cooperative game.</div>'}
+      `;
+    }
+
+    function setPreset(name) {
+      const pr = PRESETS[name];
+      if (!pr) return;
+      slP.value = pr.p;
+      slK.value = pr.k;
+      slOA.value = pr.oa;
+      slOB.value = pr.ob;
+      draw();
+    }
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+    [slP, slK, slOA, slOB].forEach(el => el.addEventListener('input', draw));
+
+    function pointerToQ(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / rect.width) * LOGICAL_W;
+      const y = ((ev.clientY - rect.top) / rect.height) * LOGICAL_H;
+      const qA = (x - PAD_L) / PLOT_W;
+      const qB = 1 - (y - PAD_T) / PLOT_H;
+      if (qA >= 0 && qA <= 1 && qB >= 0 && qB <= 1) return { qA, qB };
+      return null;
+    }
+
+    canvas.addEventListener('pointermove', ev => {
+      if (ev.pointerType !== 'mouse') return;
+      hoverPt = pointerToQ(ev);
+      draw();
+    });
+
+    canvas.addEventListener('pointerdown', ev => {
+      const pt = pointerToQ(ev);
+      if (pt) {
+        pinnedPt = pt;
+        if (ev.pointerType !== 'mouse') hoverPt = null;
+        draw();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      hoverPt = null;
+      draw();
+    });
+
+    unpinBtn.addEventListener('click', () => {
+      pinnedPt = null;
+      draw();
+    });
+
+    window.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape' && pinnedPt) {
+        pinnedPt = null;
+        draw();
+      }
+    });
+
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const nextDark = html.getAttribute('data-theme') !== 'dark';
+      if (nextDark) {
+        html.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = 'Light mode';
+      } else {
+        html.removeAttribute('data-theme');
+        themeToggle.textContent = 'Dark mode';
+      }
+      draw();
+    });
+
+    window.addEventListener('resize', draw);
+    draw();
+  </script>
+</body>
+</html>
