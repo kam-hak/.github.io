@@ -1,3 +1,7 @@
+# Population by regime type
+
+`uv run build_data.py` downloads the UN and Freedom House files and writes `src/regime_population.json`, which holds every number on the page together with the source addresses, download dates and licences. Do not edit that file by hand. Then run `npm run build`.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

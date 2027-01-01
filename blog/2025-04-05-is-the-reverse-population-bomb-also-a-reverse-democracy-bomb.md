@@ -8,18 +8,20 @@ There is significant discussion about a reverse population bomb, where the world
 
 Besides the demographic consequences, what does this mean for *regime types*? Especially, if neoliberalism and democracy have become intertwined (see @Riedl_2025_NeoliberalismThirdWave), **will the reverse population bomb be a reverse democracy bomb?** 
 
-<img src="assets/Screenshot 2025-04-05 at 19.28.37.png" alt="Screenshot 2025-04-05 at 19.28.37.png" />
+<img src="assets/population_by_regime_1972-2100.png" alt="populations living under regimes over time" />
 
 *Static regime projection model based on Freedom House classifications.*  
 *UN Data (actual and projected) from: [world population prospects](https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=Most%20used)*  
-*Freedom House 1972-2024 data from: [freedom in the world comparative, historical data.](https://freedomhouse.org/report/freedom-world#Data)*  
+*Freedom House 1972-2025 data from: [freedom in the world comparative, historical data.](https://freedomhouse.org/report/freedom-world#Data)*  
+
+*Corrected on 31 December 2026: the first version left out DR Congo and, in early years, states such as the Soviet Union, and several past years did not match the ratings. The chart and the shares are recomputed, with ratings up to 2025.*
 
 
-In short, *kind of (?)*. Using an extremely simple approach, I simply look at the change in % of people living in Free, Partly Free, and Not Free countries according to Freedom House. This incorporates past regime type changes, but assumes that all countries are 'locked in' after 2024.
+In short, *kind of (?)*. Using an extremely simple approach, I simply look at the change in % of people living in Free, Partly Free, and Not Free countries according to Freedom House. This incorporates past regime type changes, but assumes that all countries are 'locked in' after 2025.
 
-Its certainly not a bomb, but a meaningful decline as a percentage of population. This is almost entirely driven by rapid growth among 'partly free' countries, modest growth among 'not free' countries, and slowing reversing growth among democracies 
+Its certainly not a bomb, but a meaningful decline as a percentage of population. This is driven by growth among both 'partly free' and 'not free' countries (each grows by about 30% by 2100), and slowing reversing growth among democracies 
 
-There is a decline in percentage of the population living in 'Free' countries (using Freedom House) (20.4% to 16.4%). Roughly 20% (-4pp). Interestingly, this is almost entirely going to 'Partly Free' countries going from 40.4 to 43.8%  (+8.4% or +3.4pp). 'Not Free' rises only slightly from 39.1% to 39.7%.
+There is a decline in percentage of the population living in 'Free' countries (using Freedom House) (20.4% to 16.4%). Roughly 20% (-4pp). Interestingly, this goes to both other groups: 'Not Free' goes from 39.8% to 42.2% (+5.9% or +2.4pp) and 'Partly Free' from 39.5% to 41.1% (+4.1% or +1.6pp). 'Partly Free' gains more until about 2090, 'Not Free' after that.
 
 **Modernization theory's caveat**: Obviously, [modernization theory](https://en.wikipedia.org/wiki/Modernization_theory) would like a word with me. But, putting that aside, this gives a (vague) sense of how population change will shift what regimes humans live in. There is also increasing uncertainty about the trajectory of global development's beneficiaries in the coming decades given widespread xenophobic immigration rhetoric, challenges to export-led development, and AI's unclear impacts on labor value – e.g.  @Acemoglu_2023_PowerProgressOur and @Autor_2024_ApplyingAIRebuild convincingly argue that AI could help or decimate the laboring class depending on who designs its use. 
 
