@@ -14,7 +14,7 @@ Besides the demographic consequences, what does this mean for *regime types*? Es
 *UN Data (actual and projected) from: [world population prospects](https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=Most%20used)*  
 *Freedom House 1972-2025 data from: [freedom in the world comparative, historical data.](https://freedomhouse.org/report/freedom-world#Data)*  
 
-*Corrected on 31 December 2026: the first version left out DR Congo and, in early years, states such as the Soviet Union, and several past years did not match the ratings. The chart and the shares are recomputed, with ratings up to 2025.*
+*Corrected on 1 January 2027: the first version left out DR Congo and, in early years, states such as the Soviet Union, and several past years did not match the ratings. The chart and the shares are recomputed, with ratings up to 2025.*
 
 
 In short, *kind of (?)*. Using an extremely simple approach, I simply look at the change in % of people living in Free, Partly Free, and Not Free countries according to Freedom House. This incorporates past regime type changes, but assumes that all countries are 'locked in' after 2025.

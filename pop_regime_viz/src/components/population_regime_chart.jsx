@@ -269,7 +269,7 @@ const RegimePopulationChart = () => {
         <div style={styles.disclaimer}>
           <p style={{ fontWeight: 'bold' }}>Caveats:</p>
           <p>Does not model regime changes (assumes all countries as free, partly free, and not free are static post {PRESENT}) or show the uncertainty of population projections</p>
-          <p>Corrected on 31 December 2026: the first version left out DR Congo and, in early years, states such as the Soviet Union. Several past years, such as 1995 and 2015, did not match the ratings.</p>
+          <p>Corrected on 1 January 2027: the first version left out DR Congo and, in early years, states such as the Soviet Union. Several past years, such as 1995 and 2015, did not match the ratings.</p>
         </div>
       </div>
 
